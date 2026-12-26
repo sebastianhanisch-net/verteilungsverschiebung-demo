@@ -72,6 +72,19 @@ Weiter unten: das **🔬 Experiment** über 40 feste Labyrinthe, die **⛓️ Ke
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/verteilungsverschiebung-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Ein Lagerroboter lernt aus den Wegen eines **Experten** eine Regel „Feld → Richtung“. Entscheidend ist, **wo** man die Regel prüft: nicht auf den Feldern, auf denen der Experte war, sondern auf denen, die der Roboter **selbst besucht**. Macht er einen Fehler, kann er auf Felder geraten, die der Experte nie gezeigt hat, oder auf dem Weg des Experten hängen bleiben. Seine Fehlerrate je Schritt ist auf den eigenen Feldern oft höher als auf denen des Experten: mit Rutschen in fast allen gemessenen Labyrinthen, ohne Rutschen nicht in allen.
+
+Zwei Karten zeigen, wo sich Experte und Roboter aufhalten. Die **Kette** und der **Gang** sind kleine Welten, in denen sich exakt rechnen lässt, was ein Fehler kostet. Das hängt davon ab, ob man ihn wieder gutmachen kann (Sackgasse) oder nicht (Einbahn).
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/verteilungsverschiebung-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert die Demo", expanded=True):
     st.markdown(
         """
@@ -247,6 +260,24 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/verteilungsverschiebung-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind ein Modell mit Übergängen $P(t \mid s, a)$ und Belohnung $r(s, a)$, ein Experte $\pi^*$ und eine gelernte Regel $\hat\pi$. Gesucht ist, wie stark sich die Besuche des Lerners von denen des Experten unterscheiden und was das an Rückgabe kostet.
+
+| Symbol | Bedeutung |
+|---|---|
+| $d_t^{\pi}$ | Verteilung über die Felder nach $t$ Schritten unter der Regel $\pi$ |
+| $w^{\pi}(s)$ | erwartete Zahl der Besuche von $s$ in $T$ Schritten, ohne die Packstation |
+| $e(s)$ | Fehler auf $s$: Wahrscheinlichkeit, dass die Regel dort eine andere Richtung wählt als der Experte |
+| $\varepsilon_{\text{Experte}}$, $\varepsilon_{\text{Lerner}}$ | Fehlerrate je Schritt vor dem Ziel, gewichtet mit den Besuchen des Experten bzw. des Lerners |
+| $u$ | größter Verlust an Rest-Ertrag durch eine einzige Abweichung vom Experten |
+| $\text{Regret}$ | Rückgabe des Experten minus Rückgabe des Lerners in $T$ Schritten |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/verteilungsverschiebung-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Gegeben und gesucht.** Gegeben sind ein Modell (Übergänge $P(t \mid s, a)$, Belohnung $r(s, a)$), ein Experte $\pi^*$ und eine gelernte Regel $\hat\pi$. Gesucht ist, wie stark sich die Zustandsverteilung
