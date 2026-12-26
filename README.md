@@ -10,15 +10,16 @@ kleinen Welten exakt, wann ein Fehler teuer wird: in einer **Kette** mit unumkeh
 
 ## Warum dieses Problem
 
-Wer eine Regel aus Vorführungen eines Experten lernt, wird an den Feldern gemessen, die der **Lerner selbst besucht**, nicht an denen, auf denen der Experte war. Macht der Lerner einen Fehler, gerät er an Orte,
-die der Experte nie zeigte, und seine Fehlerrate je Schritt liegt dort in den hier gemessenen Labyrinthen meist höher als auf dem Weg des Experten (nicht in allen). Im Standardfall der App (Baum Tiefe 3, ein Lauf, ohne Rutschen, Zufalls-Seed 1) ist ein Schritt von 18 auf dem Weg des Experten falsch
-(5,6 %), unter der eigenen Verteilung des Lerners sind es 98,8 %: Er kommt innerhalb des Horizonts von 80 Schritten nie ans Ziel (der Experte braucht 18), Regret 72,00 (ein Einzelfall, Seed 1). Die Kernbotschaft: **Wie viel das kostet, hängt davon ab, ob ein Fehler wieder gutzumachen ist.**
+Wer eine Regel aus Vorführungen eines Experten lernt, wird an den Feldern gemessen, die der **Lerner selbst besucht**, nicht an denen, auf denen der Experte war. Macht der Lerner einen Fehler, kann er an Orte geraten,
+die der Experte nie zeigte, oder auf dem Weg des Experten hängen bleiben; seine Fehlerrate je Schritt ist unter seiner eigenen Verteilung oft höher als unter der des Experten: in den 40 festen Labyrinthen (10 × 10, ein Lauf) bei 5, 10 und 20 % Rutschen in 39 oder 40, ohne Rutschen in 0 (Tabelle, 1-NN), 14 (Baum Tiefe 5) bzw. 32 (Baum Tiefe 3), dort nie niedriger.
+Ohne Rutschen verlässt ein Baum-Lerner den Weg des Experten meist gar nicht: Von den Labyrinthen, in denen seine Fehlerrate unter der eigenen Verteilung höher ist, bleibt er bei Tiefe 3 in 24 von 32 und bei Tiefe 5 in 13 von 14 auf Feldern dieses Wegs. Im Standardfall der App (Baum Tiefe 3, ein Lauf, ohne Rutschen, Zufalls-Seed 1) ist ein Schritt von 18 auf dem Weg des Experten falsch
+(5,6 %), unter der eigenen Verteilung des Lerners sind es 98,8 %: Er kommt innerhalb des Horizonts von 80 Schritten nie ans Ziel (der Experte braucht 18), weil er ab dem zweiten Feld seines Wegs nicht mehr weiterkommt (79 der 80 Schritte dort), Regret 72,00 (ein Einzelfall, Seed 1). Die Kernbotschaft: **Wie viel das kostet, hängt davon ab, ob ein Fehler wieder gutzumachen ist.**
 Die Schranke *T*² · ε von Ross und Bagnell (2010) ist ein Worst-Case-Satz; die Demo zeigt, wann er greift und wann nicht, und behauptet nirgends „Fehler wachsen quadratisch“.
 
 ## Modell
 
 * **Labyrinth, Experte, Lerner, Rückgabe, Regret:** wie in „Verhaltensklonen“ (Raster 6 bis 12, jedes Feld mit der Wahrscheinlichkeit 10 bis 35 % (Standard 22 %) ein Regal, der tatsächliche Anteil schwankt also von Labyrinth zu Labyrinth;
-  Rutschen 0 bis 20 %; Belohnung −1 je Schritt, +9 beim Betreten der Packstation; Horizont *T* = 4 · (Kantenlänge + Kantenlänge)). Die Module `labyrinth.py`, `experte.py`, `lerner.py` und `bewertung.py` sind Kopien der gemeinsamen Vehikel-Module.
+  Rutschen 0 bis 20 %; Belohnung −1 je Schritt, +9 beim Betreten der Packstation; Horizont *T* = 4 · (Zeilenzahl + Spaltenzahl) = 8 · Kantenlänge). Die Module `labyrinth.py`, `experte.py`, `lerner.py` und `bewertung.py` sind Kopien der gemeinsamen Vehikel-Module.
 * **Besuchsverteilung:** Die erwartete Zahl der Besuche je Feld in *T* Schritten, ohne die Packstation, aus fortgeschriebenen Zustandsverteilungen (nichts davon ist gewürfelt).
 * **Fehlerrate je Schritt vor dem Ziel:** Anteil der Schritte vor dem Ziel, in denen die gelernte Regel eine andere Richtung wählt als der Experte, **einmal gewichtet mit den Besuchen des Experten, einmal mit den eigenen des Lerners**.
   Der **Faktor** ist die zweite durch die erste Rate; ist die erste 0, ist er nicht definiert und die App sagt das.
@@ -31,9 +32,9 @@ Die Schranke *T*² · ε von Ross und Bagnell (2010) ist ein Worst-Case-Satz; di
 ## Methodik
 
 * **Besuche und Raten, exakt** (`bewertung.py`, `vvs_evaluation.py`): Zustandsverteilungen *d*₀ = Start, *d*₍ₜ₊₁₎ = *d*ₜ · *P*_π; Zufällig sind nur Labyrinth und Demonstrationen (Zufallsquelle SplitMix64, `vvs_rng.py`).
-* **Schranke von Ross et al. (2011), Theorem 2.2:** Regret ≤ *u* · *T* · ε mit ε unter der **eigenen** Verteilung des Lerners und *u*, dem größten Zuwachs des Rest-Ertrags durch eine einzige Abweichung vom Experten (über den Horizont gerechnet).
+* **Schranke von Ross et al. (2011), Theorem 2.2:** Regret ≤ *u* · *T* · ε mit ε unter der **eigenen** Verteilung des Lerners und *u*, dem größten Verlust an Rest-Ertrag durch eine einzige Abweichung vom Experten (über den Horizont gerechnet).
   Die Tabelle der App zeigt sie für vier Lerner im selben Labyrinth; sie begrenzt den Regret, sie sagt ihn nicht voraus. Die Worst-Case-Schranke *T*² · ε (Theorem 2.1) steht nur bei der Kette, denn das Labyrinth hat Kosten außerhalb [0, 1].
-  Die Theoremnummern stammen aus der arXiv-Fassung (1011.0686) und können in der Druckfassung abweichen.
+  Die Theoremnummern sind die der Druckfassung (AISTATS 2011, PMLR 15, S. 627–635).
 * **Experiment:** über 40 feste Labyrinthe (Zufalls-Seeds 100000 bis 100039) mit den Einstellungen der Seitenleiste; die Zählung nennt Lerner, Läufe, Rutschen und die Zahl der Labyrinthe. Der Faktor ist das Verhältnis der Mittel der beiden Raten (nicht das Mittel der Verhältnisse), weil die Rate des Experten oft genau 0 ist; die Raten selbst werden über die Labyrinthe ungewichtet gemittelt.
 
 ## Befunde (gemessen, keine Behauptungen)
@@ -62,15 +63,15 @@ Alle Zahlen stammen aus `tests/test_claims.py` bzw. den Literatur-Tests.
   (Baum Tiefe 3 ohne Rutschen: 6,8 bis 8,2, Tiefe 5: 8,8 bis 12,4). Sie zeigen eine Größenordnung, keine feste Rate. Signifikanztests gibt es nicht.
 * **Die Verschiebung ist gemessen, nicht hergeleitet.** Dass die Fehlerrate unter der eigenen Verteilung höher liegt, ist an diesen Labyrinthen gemessen; in einem Teil der Labyrinthe ohne Rutschen ist sie es nicht (Baum Tiefe 3: in 32 von 40, Tiefe 5: in 14 von 40 höher).
 * **Der Faktor ist bei Fehlerrate 0 des Experten nicht definiert** (Tabelle und 1-NN ohne Rutschen, in 8 bzw. 26 von 40 Labyrinthen auch bei den Bäumen Tiefe 3 und 5); die App zeigt dann „–“ bzw. sagt es im Verdikt.
-* **Die Kette ist stilisiert.** Sie zeigt, wann das Quadrat in *T* auftritt (ε · *T* unter etwa 1), nicht dass reale Lerner so scheitern. Die „tight“-Beispiele für *T*² · ε von Ross und Bagnell (2010) sind nicht im Volltext gelesen; die Demo erklärt sie nicht.
+* **Die Kette ist stilisiert.** Sie zeigt, wann das Quadrat in *T* auftritt (ε · *T* unter etwa 1), nicht dass reale Lerner so scheitern. Ross et al. (2011) nennen die Schranke *T*² · ε scharf und verweisen auf Beispiele von Kääriäinen (2006, Sequenzvorhersage) und von Ross und Bagnell (2010); die Demo rechnet diese Beispiele nicht nach, sondern zeigt ihre Kette, in der der Regret höchstens ε · *T* (*T* − 1) / 2 ist.
 * **Der Gang mit Stichgängen** zeigt Sackgasse und Einbahn nur für den Experten mit gleichmäßiger Fehlerrate und für gelernte Lerner nur in der Sackgasse; ein anderer Gangaufbau kann anders ausfallen.
 * **Der Experte ist das Ziel**, nicht das Optimum für genau *T* Schritte (er rechnet mit γ = 0,99), wie in „Verhaltensklonen“.
-* **Die Schranke *u* · *T* · ε** ist hier gemessen locker (Standardfall: 869 gegen einen Regret von 72); die Prüfung zeigt, dass sie hält, nicht wie dicht. Der Satz selbst wurde nicht nachgerechnet. Theorem 2.2 ist bei Ross et al. für Kosten in [0, 1] formuliert; hier ist *u* der Zuwachs des Rest-Ertrags, und die Zerlegung des Regrets nach Zeitschritten braucht die Beschränkung nicht.
+* **Die Schranke *u* · *T* · ε** ist hier gemessen locker (Standardfall: 869 gegen einen Regret von 72); die Prüfung zeigt, dass sie hält, nicht wie dicht. Theorem 2.2 ist bei Ross et al. für Kosten in [0, 1] formuliert; hier ist *u* der Verlust an Rest-Ertrag, und ihr Beweis (eine Teleskopsumme über die Zeitschritte) benutzt die Beschränkung nicht.
 * **Zufallsquelle SplitMix64** (eigene Implementierung statt `random` oder numpy-Zufall): ausgelegt darauf, dass ein Zufalls-Seed auf Windows und Linux dieselben Labyrinthe und Demonstrationen liefert.
 
 ## Verifikation
 
-Die Suite hat 273 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12.
+Die Suite hat 280 Tests (`pytest --collect-only -q tests`), alle bestanden auf Windows mit Python 3.14; die Linux-CI läuft mit Python 3.12.
 
 * **Kern gegen Handrechnung** (`tests/test_algorithm.py`): Kette *T* = 3, ε = 0,1 (Regret 0,29, Schranke 0,9), Gang aus vier Feldern (Fehlerrate 1/3 gegen 1/2, Schritte 3 gegen 4, Regret 11, *u* = 11), Aufbau des Gangs (Zahl der Zustände, Rückweg in der Sackgasse, kein Rückweg in der Einbahn).
 * **Orakel** (`tests/test_oracle_verteilungsverschiebung.py`): Kette: Formel gegen Verteilungsfortschreibung gegen Aufzählung aller 2^*T* Folgen gegen Monte Carlo (Toleranz aus dem Standardfehler); Besuche gegen Pfadaufzählung im Mini-Labyrinth und im Gang;

@@ -133,3 +133,42 @@ def test_readme_nennt_die_gemessenen_zahlen():
               "0,448", "0,313", "0,109", "175,01", "0,208", "0,250", "0,540", "3,419", "50,8", "450,4", "17,1", "41,6", "40,9", "1,79", "5,16", "3,81", "1,6 %", "4,4 %", "3,3 %",
               "18,7", "77,7", "10,45", "320", "204", "11,2", "2,3", "7,8 %", "3,3"):
         assert s in README, s
+
+
+# --- Wo der Lerner hängen bleibt ---------------------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("tiefe, hoeher, auf_dem_weg", [(3, 32, 24), (5, 14, 13)])
+def test_ohne_rutschen_bleiben_baum_lerner_mit_hoeherer_fehlerrate_meist_auf_dem_weg_des_experten(tiefe, hoeher, auf_dem_weg):
+    lerner = next(i for i in C.VERGLEICHS_LERNER if ev.Settings(lerner=i).lerner_name == f"Baum, Tiefe {tiefe}")
+    s = ev.Settings(lerner=lerner, laeufe=1)
+    n_hoeher = auf_weg = 0
+    for seed, inst in ev.feste_instanzen(10, 22, 0):
+        politik = ev.lerne(inst.lab, ev.demonstrationen(inst, seed, 1), s.art, s.tiefe)
+        v = ev.verschiebung(inst.lab, politik, inst.aktion, inst.experte, inst.T, u=0.0)
+        if v.rate_lerner > v.rate_experte + 1e-12:
+            n_hoeher += 1
+            auf_weg += not ((v.besuche_lerner > 1e-12) & ~(v.besuche_experte > 1e-12)).any()
+    assert (n_hoeher, auf_weg) == (hoeher, auf_dem_weg)
+
+
+def test_standardfall_der_lerner_steht_79_schritte_auf_dem_zweiten_feld_des_expertenwegs():
+    v = ev.analysiere(ev.Settings()).v
+    besucht = v.besuche_lerner > 1e-12
+    assert sorted(float(x) for x in v.besuche_lerner[besucht]) == pytest.approx([1.0, 79.0])
+    assert (v.besuche_experte[besucht] > 0).all()
+
+
+@pytest.mark.parametrize("rutschen, hoeher", [(0, [0, 0, 32, 14]), (5, None), (10, None), (20, None)])
+def test_wie_oft_die_fehlerrate_unter_der_eigenen_verteilung_hoeher_ist(rutschen, hoeher):
+    """Einleitung von README und App: mit 5, 10 und 20 % Rutschen in 39 oder 40 von 40 Labyrinthen höher, ohne Rutschen in 0, 0, 32 und 14 (Tabelle, 1-NN, Baum 3 und 5) und nie niedriger."""
+    instanzen = ev.feste_instanzen(10, 22, rutschen)
+    zahlen = []
+    for lerner in C.VERGLEICHS_LERNER:
+        zeilen = ev.raten_streuung(instanzen, lerner, 1)
+        zahlen.append(sum(z["rate_lerner"] > z["rate_experte"] + 1e-12 for z in zeilen))
+        if rutschen == 0:
+            assert not any(z["rate_lerner"] < z["rate_experte"] - 1e-12 for z in zeilen), lerner
+    if hoeher is None:
+        assert all(n in (39, 40) for n in zahlen), zahlen
+    else:
+        assert zahlen == hoeher

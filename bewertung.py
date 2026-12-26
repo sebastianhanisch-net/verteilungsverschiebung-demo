@@ -7,7 +7,7 @@ Zufällig sind in den Demos nur Labyrinth, Demonstrationen und Lernerläufe, nic
 * **Regret** = J_T(Experte) − J_T(Lerner). Der Experte rechnet mit gamma = 0,99 und ist für T Schritte nicht exakt optimal, der Regret kann deshalb knapp unter 0 liegen.
 * **Pfadtrefferquote** = Anteil der Schritte vor dem Ziel, die der Experte läuft, in denen der Lerner dieselbe Aktion wählt (erwartet, gewichtet mit den Besuchen des Experten).
 * **Fehlerrate** unter der Verteilung einer Politik = erwartete Zahl falscher Aktionen (Abweichung von der Expertenaktion) je Schritt vor dem Ziel.
-* **u** (Ross et al. 2011, Abschnitt 2.2): der größte Zuwachs des Rest-Ertrags durch eine einzige Abweichung vom Experten, über alle Zustände, Aktionen und Restlängen."""
+* **u** (Ross et al. 2011, Abschnitt 2.2): der größte Verlust an Rest-Ertrag durch eine einzige Abweichung vom Experten, über alle Zustände, Aktionen und Restlängen."""
 
 from dataclasses import dataclass
 
@@ -72,7 +72,7 @@ def fehler_je_schritt(lab, politik: np.ndarray, aktion_experte: np.ndarray, T: i
 
 
 def u_experte(lab, experte_politik: np.ndarray, T: int) -> float:
-    """u: größter Zuwachs des Rest-Ertrags (k Schritte übrig, k = 1 ... T) durch eine einzige Abweichung vom Experten, der danach wieder dem Experten folgt."""
+    """u: größter Verlust an Rest-Ertrag (k Schritte übrig, k = 1 ... T) durch eine einzige Abweichung vom Experten, der danach wieder dem Experten folgt."""
     V = np.zeros(lab.n_zustaende)
     u = 0.0
     for _ in range(T):

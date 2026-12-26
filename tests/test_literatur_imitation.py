@@ -2,7 +2,7 @@
 
 * Theorem 2.1 (Ross et al. 2011, Abschnitt 2.1): Kosten in [0, 1] je Schritt, ε = mittlerer Fehler je Schritt unter der Verteilung des Experten: J(π) <= J(π*) + T² ε.
 * Theorem 2.2 (Abschnitt 2.2): ε unter der eigenen Verteilung des Lerners: J(π) <= J(π*) + u T ε.
-Die Theoremnummern stammen aus der arXiv-Fassung (1011.0686). Die Prüfung zeigt, dass die Schranken an diesen Instanzen halten, nicht, dass die Sätze bewiesen sind."""
+Theoremnummern nach der Druckfassung (AISTATS 2011, PMLR 15). Die Prüfung zeigt, dass die Schranken an diesen Instanzen halten, nicht, dass die Sätze bewiesen sind."""
 
 import numpy as np
 import pytest

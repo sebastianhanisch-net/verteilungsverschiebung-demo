@@ -64,7 +64,7 @@ with st.container(key="kopf"):
 st.markdown(
     """
 Wer eine Regel aus **Vorführungen eines Experten** lernt, wird an den Feldern gemessen, die der **Lerner selbst besucht**, nicht an denen, auf denen der Experte war.
-Macht der Lerner einen Fehler, gerät er an Orte, die der Experte nie zeigte: seine **Fehlerrate je Schritt** liegt dort in den hier gemessenen Labyrinthen meist höher als auf dem Weg des Experten (nicht in allen). Diese Demo
+Macht der Lerner einen Fehler, kann er an Orte geraten, die der Experte nie zeigte, oder auf dem Weg des Experten hängen bleiben: seine **Fehlerrate je Schritt** ist unter seiner eigenen Verteilung oft höher als unter der des Experten: in 40 festen Labyrinthen (10 × 10, ein Lauf) bei 5, 10 und 20 % Rutschen in 39 oder 40, ohne Rutschen je nach Lerner in 0 bis 32 (dort nie niedriger). Diese Demo
 misst, **um wie viel**, und zeigt, **wann das teuer wird und wann nicht**: Es hängt davon ab, ob ein Fehler wieder gutzumachen ist. Dies ist das zweite Stück einer Reihe
 zum **Lernen aus Demonstrationen** (Imitation Learning); das erste ist „Verhaltensklonen: Nachahmen aus Beispielen“.
 
@@ -153,7 +153,7 @@ tabelle = [{"Lerner": z["name"], "Fehlerrate Experte": ev.prozent(z["v"].rate_ex
 st.dataframe(tabelle, hide_index=True, width="stretch")
 st.caption(
     f"Gleiche Demonstrationen für alle vier Lerner ({settings.laeufe} {'Lauf' if settings.laeufe == 1 else 'Läufe'} des Experten). **Schranke u · T · ε:** Regret ≤ u · T · ε mit ε unter der "
-    f"**eigenen** Verteilung des Lerners und u = {ev.zahl(v.u, 1)} hier (Ross et al. 2011, Theorem 2.2); sie sagt den Regret nicht voraus, sie begrenzt ihn nur und ist meist locker. Theorem 2.2 ist bei Ross et al. für Kosten in [0, 1] formuliert; hier ist u der Zuwachs des Rest-Ertrags, und die Zerlegung des Regrets nach Zeitschritten braucht die Beschränkung nicht. "
+    f"**eigenen** Verteilung des Lerners und u = {ev.zahl(v.u, 1)} hier (Ross et al. 2011, Theorem 2.2); sie sagt den Regret nicht voraus, sie begrenzt ihn nur und ist meist locker. Theorem 2.2 ist bei Ross et al. für Kosten in [0, 1] formuliert; hier ist u der Verlust an Rest-Ertrag, und ihr Beweis (eine Teleskopsumme über die Zeitschritte) benutzt die Beschränkung nicht. "
     "Die Worst-Case-Schranke T² · ε unter der Verteilung des Experten (Theorem 2.1) setzt Kosten in [0, 1] je Schritt voraus; die Belohnung im Labyrinth (−1 und +9) erfüllt das nicht, "
     "deshalb steht sie hier nicht (die Kette weiter unten erfüllt es)."
 )
@@ -211,7 +211,7 @@ st.dataframe([{"Länge": z["laenge"], "T": z["T"], "Regret": ev.zahl(z["regret"]
 kind, text = ev.verdict_gang(gang == C.GANG_EINBAHN, reihe, float(eps_prozent))
 getattr(st, kind)(text)
 st.caption(
-    "*u* ist der größte Zuwachs des Rest-Ertrags durch eine einzige Abweichung vom Experten (Ross et al. 2011, Abschnitt 2.2), gerechnet über den Horizont. In der Sackgasse ändert sich *u* "
+    "*u* ist der größte Verlust an Rest-Ertrag durch eine einzige Abweichung vom Experten (Ross et al. 2011, Abschnitt 2.2), gerechnet über den Horizont. In der Sackgasse ändert sich *u* "
     "mit der Länge des Gangs nicht (*u* / *T* sinkt), in der Einbahn wächst *u* ungefähr mit *T* (*u* / *T* bleibt nahe bei 1)."
 )
 
@@ -259,7 +259,7 @@ des Lerners von der des Experten unterscheidet und was das an Rückgabe kostet.
 | $e(s)$ | Fehler auf $s$: $e(s) = 1 - \hat\pi(\pi^*(s) \mid s)$ |
 | $\varepsilon_{\text{Experte}}$, $\varepsilon_{\text{Lerner}}$ | Fehlerrate je Schritt vor dem Ziel, $\sum_s w^{\pi}(s)\, e(s) \,/\, \sum_s w^{\pi}(s)$ mit $\pi = \pi^*$ bzw. $\pi = \hat\pi$ |
 | $\varepsilon$ (Ross) | mittlerer Fehler je Zeitschritt unter der Verteilung des Lerners, $\frac{1}{T}\sum_{t<T} d_t^{\hat\pi} \cdot e$ |
-| $u$ | größter Zuwachs des Rest-Ertrags durch eine einzige Abweichung vom Experten über alle Zustände, Aktionen und Restlängen |
+| $u$ | größter Verlust an Rest-Ertrag durch eine einzige Abweichung vom Experten über alle Zustände, Aktionen und Restlängen |
 | $J_T(\pi)$, Regret | Rückgabe in $T$ Schritten; $\text{Regret} = J_T(\pi^*) - J_T(\hat\pi)$ |
 
 **Die Kette.** Zwei Zustände, Kosten $0$ auf Kurs und $1$ in der Falle (absorbierend), Fehlerwahrscheinlichkeit $\varepsilon$ je Schritt auf Kurs. Die Wahrscheinlichkeit, zum Zeitpunkt $t$ in der Falle zu sein,
@@ -270,10 +270,10 @@ Für $\varepsilon T \ll 1$ ist der Regret etwa $\varepsilon T^2/2$, für $\varep
 **Handbeispiel.** $T = 3$, $\varepsilon = 0{,}1$: In der Falle ist man zu den Zeitpunkten $0, 1, 2$ mit den Wahrscheinlichkeiten $0$, $0{,}1$, $1 - 0{,}9^2 = 0{,}19$. Regret $= 0 + 0{,}1 + 0{,}19 = 0{,}29$;
 geschlossen: $3 - (1 - 0{,}9^3)/0{,}1 = 3 - 2{,}71 = 0{,}29$. Die Schranke $T^2 \varepsilon = 0{,}9$ hält und ist um den Faktor $3{,}1$ zu groß.
 
-**Literatur.** S. Ross, G. J. Gordon, J. A. Bagnell: *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*, AISTATS 2011 (arXiv:1011.0686):
-Abschnitt 2.1, Theorem 2.1 ($J(\pi) \le J(\pi^*) + T^2\varepsilon$ für Kosten in $[0,1]$ und $\varepsilon$ unter der Verteilung des Experten) und Abschnitt 2.2, Theorem 2.2
-($J(\pi) \le J(\pi^*) + u T \varepsilon$ mit $\varepsilon$ unter der eigenen Verteilung); die Nummern stammen aus der arXiv-Fassung und können in der Druckfassung abweichen.
-Die „tight“-Beispiele für T² ε stehen dort nicht vollständig im Text; die Demo erklärt sie nicht.
+**Literatur.** S. Ross, G. J. Gordon, J. A. Bagnell: *A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning*, AISTATS 2011, PMLR 15, S. 627–635:
+Abschnitt 2.1, Theorem 2.1 ($C(\pi) \le C(\pi^*) + T^2\varepsilon$ für Kosten in $[0,1]$ und $\varepsilon$ unter der Verteilung des Experten) und Abschnitt 2.2, Theorem 2.2
+($C(\pi) \le C(\pi^*) + u T \varepsilon$ mit $\varepsilon$ unter der eigenen Verteilung). $C$ sind hier die erwarteten Gesamtkosten in $T$ Schritten (bei Ross et al. $J$ genannt; $J_T$ oben ist die Rückgabe).
+Ross et al. nennen die Schranke $T^2\varepsilon$ scharf und verweisen auf Beispiele von Kääriäinen (2006) und von Ross und Bagnell (2010); die Demo rechnet diese nicht nach.
         """
     )
 
